@@ -1,0 +1,12 @@
+node_modules/
+dist/
+dist-electron/
+release/
+*.log
+.dashboard/
+.env
+.env.*
+*.tsbuildinfo
+.vscode/
+.idea/
+Thumbs.db

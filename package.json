@@ -1,0 +1,119 @@
+{
+  "name": "voice-flow",
+  "productName": "Voice Flow",
+  "version": "1.1.2",
+  "description": "Voice Flow: private, offline-first voice dictation for every app on your PC.",
+  "author": "ibrahembuilds",
+  "homepage": "https://github.com/ibrahembuilds/Voice-Flow#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ibrahembuilds/Voice-Flow.git"
+  },
+  "bugs": {
+    "url": "https://github.com/ibrahembuilds/Voice-Flow/issues"
+  },
+  "keywords": [
+    "voice-dictation",
+    "speech-to-text",
+    "whisper",
+    "offline",
+    "windows",
+    "electron"
+  ],
+  "license": "MIT",
+  "main": "dist-electron/main.cjs",
+  "type": "commonjs",
+  "scripts": {
+    "icons": "node scripts/make-icons.mjs",
+    "build:renderer": "vite build",
+    "build:main": "node scripts/build-main.mjs",
+    "build": "npm run icons && npm run build:renderer && npm run build:main",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "start": "npm run build && electron .",
+    "test": "node scripts/test-cleanup.mjs && node scripts/test-streaming.mjs",
+    "test:speech": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/e2e/make-speech.ps1",
+    "test:engine": "node scripts/e2e/engine.mjs",
+    "test:app": "npm run build:renderer && npm run build:main && node scripts/e2e/app.mjs",
+    "test:ui": "npm run build:renderer && npm run build:main && node scripts/e2e/ui.mjs",
+    "dist": "npm run build && electron-builder --win nsis --x64 --publish never"
+  },
+  "dependencies": {
+    "koffi": "^3.4.0"
+  },
+  "devDependencies": {
+    "@anthropic-ai/sdk": "^1.17.0",
+    "@types/node": "^26.6.11",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.3.1",
+    "electron": "^45.6.1",
+    "electron-builder": "^26.18.0",
+    "esbuild": "^0.28.2",
+    "lucide-react": "^1.88.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "sharp": "^0.35.6",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.1"
+  },
+  "allowScripts": {
+    "koffi@3.4.0": true,
+    "esbuild@0.28.2": true,
+    "electron-winstaller": false
+  },
+  "build": {
+    "appId": "app.voiceflow.desktop",
+    "productName": "Voice Flow",
+    "copyright": "Copyright (c) 2026 ibrahembuilds",
+    "directories": {
+      "output": "release",
+      "buildResources": "build"
+    },
+    "files": [
+      "dist/**",
+      "dist-electron/**",
+      "package.json"
+    ],
+    "asarUnpack": [
+      "node_modules/koffi/**",
+      "node_modules/@koromix/**"
+    ],
+    "extraResources": [
+      {
+        "from": "resources/whisper",
+        "to": "whisper"
+      },
+      {
+        "from": "build/tray.png",
+        "to": "tray.png"
+      },
+      {
+        "from": "build/tray-rec.png",
+        "to": "tray-rec.png"
+      }
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "build/icon.png",
+      "artifactName": "VoiceFlow-Setup-${version}.${ext}"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "Voice Flow",
+      "runAfterFinish": true,
+      "deleteAppDataOnUninstall": false,
+      "include": "build/installer.nsh"
+    }
+  }
+}
