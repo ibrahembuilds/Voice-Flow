@@ -6,6 +6,14 @@
 
 Private, offline-first voice dictation for Windows. Hold a shortcut in any app, speak, release, and clean, punctuated text is typed where your cursor is. Free and open source: no account, no subscription, no word limits, and with the offline engine your voice never leaves your PC.
 
+<p align="center">
+  <img src="docs/screenshots/recording-live.png" alt="The Voice Flow recording bar: your words appear above it while you speak" width="760">
+</p>
+
+<p align="center">
+  <img src="docs/screenshots/home.png" alt="Voice Flow home screen with weekly stats and recent dictations" width="880">
+</p>
+
 ## Install
 
 1. Download **`VoiceFlow-Setup-<version>.exe`** from the [latest release](https://github.com/ibrahembuilds/Voice-Flow/releases/latest).
@@ -54,6 +62,38 @@ Spoken commands: "new line", "new paragraph", "scratch that" (deletes the previo
 - History of every dictation (cleaned and raw), with a retention setting.
 - Stats: words, speaking speed, time saved, day streak.
 
+## Screenshots
+
+| | |
+|---|---|
+| ![History: every dictation with the app it went to](docs/screenshots/history.png) | ![Dictionary: names and jargon spelled your way](docs/screenshots/dictionary.png) |
+| **History.** Every dictation is saved before it is pasted, with the app it went to. | **Dictionary.** Names and jargon, spelled your way. |
+| ![Style: formal, casual or very casual per kind of app](docs/screenshots/style.png) | ![Real-time settings: show words as you speak, type as you speak](docs/screenshots/settings-realtime.png) |
+| **Style.** Formal, casual or very casual, per kind of app. | **Real-time.** Offline models and live typing. |
+| ![Dark theme](docs/screenshots/home-dark.png) | ![The recording bar when the text is in](docs/screenshots/recording-done.png) |
+| **Dark theme.** Follows Windows, or pick one. | **Done.** The text is in your app as soon as you stop. |
+
+## How it works
+
+```mermaid
+flowchart LR
+  K["Hold Ctrl + Win"] --> M["Microphone<br/>16 kHz"]
+  M -->|"every 128 ms"| L["Live transcription<br/>phrase by phrase"]
+  L <-->|"local HTTP"| E["whisper.cpp engine<br/>model kept loaded"]
+  L --> C["Offline cleanup<br/>fillers, commands,<br/>dictionary, snippets, style"]
+  C -.->|"optional, your key"| P["AI polish"]
+  C --> T["Typed or pasted<br/>into your app"]
+  C --> H["History"]
+```
+
+1. A shortcut watcher reads the keyboard every 15 ms, so it sees the moment you press **and** release the shortcut, and allows combos like `Ctrl + Win`.
+2. A hidden overlay records the microphone and sends audio to the main process every 128 ms.
+3. While you speak, the current phrase is transcribed again and again by a whisper.cpp engine running on your PC. When you pause, the phrase is committed and the next one starts, so each pass stays short. Words two passes agree on are settled; the rest are shown in grey.
+4. When you stop, only the last few words are left to transcribe, so the text is ready in a fraction of a second.
+5. The text is cleaned offline (fillers, stutters, "scratch that", "new line", your dictionary and snippets, the style for that app), saved to history, then pasted (your clipboard is put back) or typed as you speak in hands-free mode.
+
+The full guide, with diagrams of every part, is in **[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)**.
+
 ## Why Voice Flow
 
 Built to fix the most common complaints about voice dictation apps.
@@ -100,6 +140,7 @@ npm run test:speech # make the test recordings (Windows text-to-speech), once
 npm run test:engine # stream each recording through the real offline engine: accuracy and speed
 npm run test:app    # real app E2E: paste, type-as-you-speak, cancel, window switch, engine crash, silence
 npm run test:ui     # every page and Settings tab: script errors, layout, screenshots
+npm run screenshots # regenerate the images in docs/screenshots
 node scripts/test-streaming.mjs --live speech.wav   # stream a recording through the real engine, with timings
 ```
 

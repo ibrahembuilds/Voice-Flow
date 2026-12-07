@@ -35,6 +35,7 @@
     "test:engine": "node scripts/e2e/engine.mjs",
     "test:app": "npm run build:renderer && npm run build:main && node scripts/e2e/app.mjs",
     "test:ui": "npm run build:renderer && npm run build:main && node scripts/e2e/ui.mjs",
+    "screenshots": "npm run build:renderer && npm run build:main && node scripts/screenshots.mjs",
     "dist": "npm run build && electron-builder --win nsis --x64 --publish never"
   },
   "dependencies": {
